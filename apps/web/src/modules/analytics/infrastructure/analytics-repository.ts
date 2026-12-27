@@ -61,8 +61,10 @@ export function createAnalyticsRepository(): AnalyticsRepository {
       const admin = createAdminClient();
       let query: any;
       if (tenantId === null) {
+        // La vista filtra por el tenant del JWT, que service_role no lleva: el
+        // camino cross-tenant lee la MV (el rol ya lo validó assertCan).
         query = admin
-          .from('v_consumo_vs_produccion_turno_tenant')
+          .from('mv_consumo_vs_produccion_turno')
           .select(CONSUMO_SELECT)
           .order('turno_id', { ascending: false })
           .order('insumo_nombre', { ascending: true })
