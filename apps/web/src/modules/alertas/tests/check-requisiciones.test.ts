@@ -28,7 +28,12 @@ vi.mock('@/lib/supabase/admin', () => ({
   }),
 }));
 
-vi.mock('@/lib/socket/emit-event', () => ({ emitEvent: mocks.emitEvent }));
+vi.mock('@/lib/socket/emit-event', () => ({
+  emitEvent: mocks.emitEvent,
+  emitEventoMulticanal: async (t: string, canales: string[], e: unknown) => {
+    for (const c of canales) await (mocks.emitEvent as (...a: unknown[]) => unknown)(t, c, e);
+  },
+}));
 
 vi.mock('../infrastructure/alerta-repository', () => ({
   createAlertaRepository: () => ({

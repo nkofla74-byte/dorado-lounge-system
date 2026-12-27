@@ -4,7 +4,8 @@ import { assertCan } from '@/lib/auth/assertCan';
 import { zonaPermitidaParaRol } from '@/lib/auth/permissions';
 import { ok, err, toAppError, AppError } from '@/lib/result';
 import { auditLog } from '@/lib/audit';
-import { emitEvent } from '@/lib/socket/emit-event';
+import { emitEventoMulticanal } from '@/lib/socket/emit-event';
+import { canalesDePedido } from './domain/canales';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { createOrderRepository } from './infrastructure/order-repository';
@@ -13,12 +14,7 @@ import { getPedidosByArea as getPedidosByAreaUseCase } from './application/get-p
 import { createPedido as createPedidoUseCase } from './application/create-pedido';
 import { createPedidoSchema, zonaServicioSchema } from '@dorado/shared-validation';
 import { PEDIDO_TRANSITIONS } from './domain/pedido';
-import {
-  CHANNELS,
-  ITEM_TRANSITIONS,
-  ZONA_CHANNEL,
-  ZONA_AREAS_PERMITIDAS,
-} from '@dorado/shared-types';
+import { ITEM_TRANSITIONS, ZONA_AREAS_PERMITIDAS } from '@dorado/shared-types';
 import type { UserRole } from '@dorado/shared-types';
 import type { Result } from '@/lib/result';
 import type {
@@ -272,13 +268,14 @@ export async function createPedido(input: unknown): Promise<Result<PedidoWithIte
           pedido.createdAt instanceof Date ? pedido.createdAt.toISOString() : pedido.createdAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA, pedidoCreadoPayload);
-    if (pedido.zona === 'amex') {
-      await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, pedidoCreadoPayload);
-    }
-    if (pedido.items.some((i) => i.areaProduccion === 'pasteleria')) {
-      await emitEvent(ctx.tenantId, CHANNELS.COCINA_PASTELERIA, pedidoCreadoPayload);
-    }
+    await emitEventoMulticanal(
+      ctx.tenantId,
+      canalesDePedido(
+        pedido.zona,
+        pedido.items.map((i) => i.areaProduccion),
+      ),
+      pedidoCreadoPayload,
+    );
 
     void registrarEvento(ctx.tenantId, pedido.id, 'creado', ctx.userId);
     return ok(pedido);
@@ -330,10 +327,14 @@ export async function recibirEnCocina(pedidoId: string, version: number): Promis
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    if (pedido.zona === 'amex') {
-      await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, eventoPayload);
-    }
-    await emitEvent(ctx.tenantId, ZONA_CHANNEL[pedido.zona], eventoPayload);
+    await emitEventoMulticanal(
+      ctx.tenantId,
+      canalesDePedido(
+        pedido.zona,
+        pedido.items.map((i) => i.areaProduccion),
+      ),
+      eventoPayload,
+    );
 
     return ok(updated);
   } catch (e) {
@@ -396,8 +397,14 @@ export async function asignarCocinero(
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA, cocineroPayload);
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, cocineroPayload);
+    await emitEventoMulticanal(
+      ctx.tenantId,
+      canalesDePedido(
+        pedido.zona,
+        pedido.items.map((i) => i.areaProduccion),
+      ),
+      cocineroPayload,
+    );
 
     return ok(updated);
   } catch (e) {
@@ -441,30 +448,25 @@ export async function entregarPedido(pedidoId: string, version: number): Promise
       payload: { itemsCount: pedido.items.length },
     });
 
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA, {
-      type: 'PEDIDO_ESTADO',
-      payload: {
-        pedidoId,
-        tenantId: ctx.tenantId,
-        estadoAnterior: pedido.estado,
-        estadoNuevo: 'entregado',
-        zona: pedido.zona,
-        updatedAt:
-          updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
+    await emitEventoMulticanal(
+      ctx.tenantId,
+      canalesDePedido(
+        pedido.zona,
+        pedido.items.map((i) => i.areaProduccion),
+      ),
+      {
+        type: 'PEDIDO_ESTADO',
+        payload: {
+          pedidoId,
+          tenantId: ctx.tenantId,
+          estadoAnterior: pedido.estado,
+          estadoNuevo: 'entregado',
+          zona: pedido.zona,
+          updatedAt:
+            updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
+        },
       },
-    });
-    await emitEvent(ctx.tenantId, ZONA_CHANNEL[pedido.zona], {
-      type: 'PEDIDO_ESTADO',
-      payload: {
-        pedidoId,
-        tenantId: ctx.tenantId,
-        estadoAnterior: pedido.estado,
-        estadoNuevo: 'entregado',
-        zona: pedido.zona,
-        updatedAt:
-          updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
-      },
-    });
+    );
 
     return ok(updated);
   } catch (e) {
@@ -516,8 +518,14 @@ export async function cancelarPedido(pedidoId: string, version: number): Promise
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA, canceladoPayload);
-    await emitEvent(ctx.tenantId, ZONA_CHANNEL[pedido.zona], canceladoPayload);
+    await emitEventoMulticanal(
+      ctx.tenantId,
+      canalesDePedido(
+        pedido.zona,
+        pedido.items.map((i) => i.areaProduccion),
+      ),
+      canceladoPayload,
+    );
 
     return ok(updated);
   } catch (e) {
@@ -643,15 +651,12 @@ async function ejecutarTransicionItem(
         updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA, itemEvento);
-    if (item.area === 'amex') {
-      await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, itemEvento);
-    }
-    if (item.area === 'pasteleria') {
-      await emitEvent(ctx.tenantId, CHANNELS.COCINA_PASTELERIA, itemEvento);
-    }
-    if (result.pedidoEstado === 'despachado') {
-      await emitEvent(ctx.tenantId, ZONA_CHANNEL[item.zona], {
+    const canales = canalesDePedido(item.zona, [item.area]);
+    await emitEventoMulticanal(ctx.tenantId, canales, itemEvento);
+    // El estado agregado del pedido se difunde cada vez que cambia, no solo al
+    // despachar: es lo que ve quien lo pidió.
+    if (result.pedidoEstado !== item.pedidoEstado) {
+      await emitEventoMulticanal(ctx.tenantId, canales, {
         type: 'PEDIDO_ESTADO',
         payload: {
           pedidoId: item.pedidoId,

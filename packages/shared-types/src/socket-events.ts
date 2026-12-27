@@ -1,5 +1,6 @@
 import type {
   UserRole,
+  AreaProduccion,
   ZonaServicio,
   EstadoPedido,
   EstadoRequisicion,
@@ -56,6 +57,16 @@ export const ZONA_CHANNEL: Record<ZonaServicio, Channel> = {
   amex: CHANNELS.AMEX,
   snack: CHANNELS.SNACK,
   buffet: CHANNELS.BUFFET,
+};
+
+// Canal propio de cada área productiva. A diferencia de sala:cocina, solo lo
+// integran los roles de esa área: es el destino de lo que concierne a una sola.
+export const AREA_CHANNEL: Record<AreaProduccion, Channel> = {
+  cocina: CHANNELS.COCINA, // legacy
+  cocina_fria: CHANNELS.COCINA_FRIA,
+  cocina_caliente: CHANNELS.COCINA_CALIENTE,
+  amex: CHANNELS.COCINA_AMEX,
+  pasteleria: CHANNELS.COCINA_PASTELERIA,
 };
 
 // ── Tipos de eventos ──────────────────────────────────────────────────────────

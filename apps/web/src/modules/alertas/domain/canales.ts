@@ -1,5 +1,5 @@
 import { CHANNELS } from '@dorado/shared-types';
-import type { Channel } from '@dorado/shared-types';
+import type { Channel, UserRole } from '@dorado/shared-types';
 import type { TipoAlerta } from './alerta';
 
 // Destinatarios de cada tipo de alerta (CLAUDE.md §Alertas).
@@ -24,3 +24,17 @@ const CANALES_POR_TIPO: Record<TipoAlerta, readonly Channel[]> = {
 export function canalesDeAlerta(tipo: TipoAlerta): readonly Channel[] {
   return CANALES_POR_TIPO[tipo] ?? [CHANNELS.ADMIN];
 }
+
+/**
+ * Canal por el que cada rol recibe sus alertas. Uno solo por rol: una alerta se
+ * difunde a varios canales y suscribirse a más de uno la entregaría repetida.
+ */
+export const CANAL_ALERTAS_POR_ROL: Partial<Record<UserRole, Channel>> = {
+  superuser: CHANNELS.ADMIN,
+  admin: CHANNELS.ADMIN,
+  personal_almacen: CHANNELS.ALMACEN,
+  chef_cocina_fria: CHANNELS.COCINA_FRIA,
+  chef_cocina_caliente: CHANNELS.COCINA_CALIENTE,
+  sous_chef: CHANNELS.COCINA_AMEX,
+  mesero_amex: CHANNELS.AMEX,
+};

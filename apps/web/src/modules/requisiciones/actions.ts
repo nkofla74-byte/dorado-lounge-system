@@ -4,13 +4,13 @@ import { assertCan } from '@/lib/auth/assertCan';
 import { areaPermitidaParaRol } from '@/lib/auth/permissions';
 import { ok, err, toAppError, AppError } from '@/lib/result';
 import { auditLog } from '@/lib/audit';
-import { emitEvent } from '@/lib/socket/emit-event';
+import { emitEventoMulticanal } from '@/lib/socket/emit-event';
 import { createClient } from '@/lib/supabase/server';
 import { createRequisicionRepository } from './infrastructure/requisicion-repository';
 import { createRequisicion as createUseCase } from './application/create-requisicion';
 import { transitionRequisicion as transitionUseCase } from './application/transition-requisicion';
 import { createRequisicionSchema, despacharRequisicionSchema } from '@dorado/shared-validation';
-import { CHANNELS } from '@dorado/shared-types';
+import { AREA_CHANNEL, CHANNELS } from '@dorado/shared-types';
 import type { Result } from '@/lib/result';
 import type {
   Requisicion,
@@ -49,7 +49,8 @@ function emitEstado(
   estadoAnterior: EstadoRequisicion,
   estadoNuevo: EstadoRequisicion,
 ): Promise<void> {
-  return emitEvent(tenantId, CHANNELS.ALMACEN, {
+  // Cocina escucha en el canal de su área: no integra sala:almacen.
+  return emitEventoMulticanal(tenantId, [CHANNELS.ALMACEN, AREA_CHANNEL[req.areaSolicitante]], {
     type: 'REQUISICION_ESTADO',
     payload: {
       requisicionId: req.id,

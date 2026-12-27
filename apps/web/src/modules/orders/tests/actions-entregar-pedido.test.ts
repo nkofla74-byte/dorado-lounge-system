@@ -21,7 +21,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth/assertCan', () => ({ assertCan: mocks.assertCan }));
 vi.mock('@/lib/audit', () => ({ auditLog: mocks.auditLog }));
-vi.mock('@/lib/socket/emit-event', () => ({ emitEvent: mocks.emitEvent }));
+vi.mock('@/lib/socket/emit-event', () => ({
+  emitEvent: mocks.emitEvent,
+  emitEventoMulticanal: async (t: string, canales: string[], e: unknown) => {
+    for (const c of canales) await (mocks.emitEvent as (...a: unknown[]) => unknown)(t, c, e);
+  },
+}));
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ from: () => ({ insert: mocks.insert }) }),
 }));
@@ -119,7 +124,8 @@ describe('entregarPedido (actions)', () => {
     expect(mocks.auditLog).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'orders:entregar_pedido', resourceId: 'p1' }),
     );
-    expect(mocks.emitEvent).toHaveBeenCalledTimes(2);
+    const canales = mocks.emitEvent.mock.calls.map((c) => (c as unknown[])[1]);
+    expect([...canales].sort()).toEqual(['sala:amex', 'sala:cocina', 'sala:cocina:amex']);
   });
 });
 

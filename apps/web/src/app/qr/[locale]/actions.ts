@@ -9,6 +9,7 @@ import { ok, err, toAppError } from '@/lib/result';
 import { headers } from 'next/headers';
 import type { Result } from '@/lib/result';
 import { rutearPedido } from '@/modules/orders/domain/routing';
+import { canalesDePedido } from '@/modules/orders/domain/canales';
 import type { AreaProduccion, ZonaServicio } from '@dorado/shared-types';
 
 export interface PublicIngrediente {
@@ -236,11 +237,10 @@ export async function createPedidoFromQR(
 
     const pedido = { id: nuevoPedidoId as string };
 
-    // Emitir evento a cocina
+    // Mismos canales que el alta interna: cocinas productoras + zona de origen.
     try {
-      const { emitEvent } = await import('@/lib/socket/emit-event');
-      const { CHANNELS } = await import('@dorado/shared-types');
-      await emitEvent(mesa.tenantId, CHANNELS.COCINA, {
+      const { emitEventoMulticanal } = await import('@/lib/socket/emit-event');
+      await emitEventoMulticanal(mesa.tenantId, canalesDePedido(mesa.zona, ruteo.areas), {
         type: 'PEDIDO_CREADO',
         payload: {
           pedidoId: pedido.id,

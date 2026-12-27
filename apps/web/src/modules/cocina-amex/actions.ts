@@ -3,12 +3,12 @@
 import { assertCan } from '@/lib/auth/assertCan';
 import { ok, err, toAppError, AppError } from '@/lib/result';
 import { auditLog } from '@/lib/audit';
-import { emitEvent } from '@/lib/socket/emit-event';
+import { emitEventoMulticanal } from '@/lib/socket/emit-event';
 import { createCocinaAmexRepository } from './infrastructure/cocina-amex-repository';
 import { getPedidosAmex as getPedidosAmexUseCase } from './application/get-pedidos-amex';
 import { getEventosPedido as getEventosPedidoUseCase } from './application/get-eventos-pedido';
-import { CHANNELS } from '@dorado/shared-types';
 import { PEDIDO_TRANSITIONS } from './domain/pedido-amex';
+import { canalesDePedido } from '@/modules/orders/domain/canales';
 import type { Result } from '@/lib/result';
 import type { Pedido, PedidoWithItems, PedidoEvento } from './domain/pedido-amex';
 
@@ -76,8 +76,7 @@ export async function recibirPedidoAmex(
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, payload);
-    await emitEvent(ctx.tenantId, CHANNELS.AMEX, payload);
+    await emitEventoMulticanal(ctx.tenantId, canalesDePedido(pedido.zona, ['amex']), payload);
 
     return ok(updated);
   } catch (e) {
@@ -129,8 +128,7 @@ export async function iniciarPreparacionAmex(
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, payload);
-    await emitEvent(ctx.tenantId, CHANNELS.AMEX, payload);
+    await emitEventoMulticanal(ctx.tenantId, canalesDePedido(pedido.zona, ['amex']), payload);
 
     return ok(updated);
   } catch (e) {
@@ -182,8 +180,7 @@ export async function despacharPedidoAmex(
           updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : updated.updatedAt,
       },
     };
-    await emitEvent(ctx.tenantId, CHANNELS.COCINA_AMEX, payload);
-    await emitEvent(ctx.tenantId, CHANNELS.AMEX, payload);
+    await emitEventoMulticanal(ctx.tenantId, canalesDePedido(pedido.zona, ['amex']), payload);
 
     return ok(updated);
   } catch (e) {

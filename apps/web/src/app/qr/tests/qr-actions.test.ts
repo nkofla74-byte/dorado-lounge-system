@@ -22,7 +22,12 @@ vi.mock('@/lib/qr/token', () => ({ verifyMesaToken: mocks.verifyMesaToken }));
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: mocks.rateLimit }));
 vi.mock('@/lib/turnstile/verify', () => ({ verifyTurnstile: mocks.verifyTurnstile }));
 vi.mock('next/headers', () => ({ headers: mocks.headers }));
-vi.mock('@/lib/socket/emit-event', () => ({ emitEvent: mocks.emitEvent }));
+vi.mock('@/lib/socket/emit-event', () => ({
+  emitEvent: mocks.emitEvent,
+  emitEventoMulticanal: async (t: string, canales: string[], e: unknown) => {
+    for (const c of canales) await (mocks.emitEvent as (...a: unknown[]) => unknown)(t, c, e);
+  },
+}));
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({

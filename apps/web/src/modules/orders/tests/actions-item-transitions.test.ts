@@ -14,7 +14,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth/assertCan', () => ({ assertCan: mocks.assertCan }));
 vi.mock('@/lib/audit', () => ({ auditLog: mocks.auditLog }));
-vi.mock('@/lib/socket/emit-event', () => ({ emitEvent: mocks.emitEvent }));
+vi.mock('@/lib/socket/emit-event', () => ({
+  emitEvent: mocks.emitEvent,
+  emitEventoMulticanal: async (t: string, canales: string[], e: unknown) => {
+    for (const c of canales) await (mocks.emitEvent as (...a: unknown[]) => unknown)(t, c, e);
+  },
+}));
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ rpc: mocks.rpc, from: () => ({ insert: mocks.insert }) }),
 }));
