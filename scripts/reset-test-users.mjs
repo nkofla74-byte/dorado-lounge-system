@@ -1,8 +1,8 @@
 /**
  * Reconcilia el set canónico de usuarios de prueba contra el estado actual de Supabase.
  *
- * Garantiza que existan exactamente estos 11 usuarios, todos con password Admin123,
- * todos en el tenant operativo "dorado-lounge":
+ * Garantiza que existan exactamente estos 11 usuarios, con la contraseña de la variable
+ * TEST_USERS_PASSWORD, todos en el tenant operativo "dorado-lounge":
  *   - superuser@gisat.com (rol superuser — bypass total, prepara apertura a más tenants)
  *   - admin@gisat.com + 9 roles operativos
  *
@@ -17,6 +17,7 @@
  * Uso:
  *   pnpm reset:test-users
  *   # equivalente a: node --env-file=apps/web/.env.local scripts/reset-test-users.mjs
+ *   # TEST_USERS_PASSWORD va en apps/web/.env.local (ignorado por git), nunca en el repo.
  */
 
 import { createRequire } from 'node:module';
@@ -55,7 +56,11 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const PASSWORD = 'Admin123';
+const PASSWORD = process.env.TEST_USERS_PASSWORD ?? '';
+if (PASSWORD.length < 12) {
+  console.error('✗ Falta TEST_USERS_PASSWORD (mínimo 12 caracteres)');
+  process.exit(1);
+}
 
 const TENANT_OPERATIVO_SLUG = 'dorado-lounge';
 const LEGACY_TENANT_SLUGS = ['dorado-demo', 'plataforma']; // se borran si quedan vacíos
@@ -259,7 +264,7 @@ async function main() {
   }
 
   console.log('\n────────────────────────────────────────────────────');
-  console.log(`Contraseña común para los ${TEST_USERS.length} test users: ${PASSWORD}`);
+  console.log(`Los ${TEST_USERS.length} test users quedaron con la clave de TEST_USERS_PASSWORD`);
   console.log(`Creados: ${created}  ·  Reseteados: ${updated}  ·  Errores: ${errors}`);
   console.log('────────────────────────────────────────────────────\n');
 

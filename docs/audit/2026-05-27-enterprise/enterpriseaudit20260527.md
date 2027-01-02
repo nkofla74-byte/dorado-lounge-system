@@ -523,7 +523,7 @@ Falta `UNIQUE (tenant_id, turno_id)`. Se pueden crear múltiples cierres para el
 | M-29 | `apps/web/src/components/qr/qr-passenger-app.tsx:41-241`                        | `TEXTS` hardcodea 4 locales completos en el bundle cliente (duplica next-intl)                               |
 | M-30 | `supabase/migrations/20260515000004_costos_tenant_guard.sql:11`                 | Ver A-23 — `STABLE` incorrecto en `fn_costo_receta`                                                          |
 | M-31 | `.github/workflows/ci.yml:163`                                                  | `pnpm audit --prod` ignora vulnerabilidades en devDependencies (`vite`, `esbuild`)                           |
-| M-32 | `scripts/reset-test-users.mjs:44`                                               | Contraseña `Admin123` hardcodeada en git history                                                             |
+| M-32 | `scripts/reset-test-users.mjs:44`                                               | Contraseña de prueba hardcodeada en git history                                                              |
 | M-33 | `apps/web/src/modules/superuser/infrastructure/superuser-repository.ts:87`      | Límite duro de 1000 usuarios sin paginación                                                                  |
 | M-34 | `vercel.json` + `heartbeat.yml`                                                 | Heartbeat schedule: `*/5` en Actions (≈4320 min/mes) vs `0 6 * * *` en Vercel (una vez/día) — mismatch grave |
 | M-35 | `apps/web/src/app/api/gdpr/forget/route.ts`                                     | Ver A-27 — PII en tablas de aplicación no tratada                                                            |

@@ -18,7 +18,7 @@ pnpm rbac:generate                    # regenera la matriz RBAC en SQL desde per
 ./scripts/sql-harness/run-tests.sh    # pruebas de RLS/RPC contra un Postgres efímero
 pnpm --filter apps/web test:e2e       # playwright
 pnpm --filter apps/web tsc --noEmit   # type-check sin build
-pnpm run reset:test-users             # reconcilia el set canónico de test users (idempotente)
+pnpm run reset:test-users             # reconcilia los test users (idempotente; clave en TEST_USERS_PASSWORD)
 ```
 
 DB: migraciones en `supabase/migrations/*.sql`. Las aplica la **integración nativa de Supabase con GitHub** al fusionar en `main`, en orden de nombre (ADR-007; el job `migrate` de `deploy.yml` se retiró el 2026-08-25 porque llevaba desde junio sin aplicar nada). El gate es la protección de rama sobre `main`: lo que gatea el merge gatea la base. **Nunca `supabase start` ni Docker local.**

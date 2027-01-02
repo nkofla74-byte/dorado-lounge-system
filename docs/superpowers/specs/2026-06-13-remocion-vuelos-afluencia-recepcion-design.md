@@ -106,7 +106,7 @@ tocar snack/buffet vigentes** y con `IF EXISTS` en todo:
   (junto a los ya listados) para que la reconciliación lo purgue (auth + `public.users`).
 - Ejecutar `reset:test-users` con `ALLOW_PRODUCTION_RESET=yes_i_know` **después del merge**:
   purga `recepcion`, recrea `soushef` + `buffet` (borrados por el dueño), deja el set canónico
-  en **12 usuarios** todos con `Admin123`.
+  en **12 usuarios**, con la contraseña de prueba de ese momento.
 - Validar con `scripts/validate-test-users.mjs` (read-only) → 12/12 OK, 0 extras.
 
 ### 4. Documentación

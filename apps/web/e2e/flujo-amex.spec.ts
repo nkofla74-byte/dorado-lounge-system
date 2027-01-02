@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Flujo total AMEX vía UI real: mesero crea → sous_chef despacha → mesero entrega
 // (descuenta stock FEFO). Credenciales por env (dotted naming real de la base).
-const PASS = process.env.E2E_PASSWORD ?? 'Admin123';
+const PASS = process.env.E2E_PASSWORD ?? '';
 const MESERO = process.env.E2E_MESERO_AMEX_EMAIL ?? 'mesero.amex@dorado.test';
 const SOUSCHEF = process.env.E2E_SOUSCHEF_EMAIL ?? 'cocina.amex@dorado.test';
 
@@ -68,6 +68,7 @@ async function clickHasta(page: Page, getBtn: () => Loc, done: () => Loc, ms = 4
 }
 
 test('flujo total AMEX: crear → despachar → entregar (descuento FEFO)', async ({ browser }) => {
+  test.skip(!PASS, 'requiere credenciales E2E (E2E_PASSWORD)');
   test.setTimeout(180_000);
   const MESA = `E2E-AMEX-${Date.now().toString().slice(-6)}`;
 

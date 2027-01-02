@@ -22,7 +22,11 @@ if (!URL || !SERVICE || !ANON) {
   process.exit(1);
 }
 
-const PASSWORD = 'Admin123';
+const PASSWORD = process.env.TEST_USERS_PASSWORD;
+if (!PASSWORD) {
+  console.error('✗ Falta TEST_USERS_PASSWORD');
+  process.exit(1);
+}
 const TENANT_SLUG = 'dorado-lounge';
 const EXPECTED = [
   ['superuser@gisat.com', 'superuser'],

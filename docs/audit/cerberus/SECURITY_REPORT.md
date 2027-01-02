@@ -146,7 +146,7 @@ En ambos casos `actorIds` se deriva de `pedido_eventos` ya filtrado por `tenant_
 - **`createPedido` ruteo** — `findRecetaAreas` y `findByIdForDelivery` filtran por `tenant_id`; el ruteo zona→área (`routing.ts`) es puro y rechaza áreas no permitidas / recetas sin área (fail-closed). Sin SSRF/inyección.
 - **ACL Socket.io** — `CHANNEL_ACL` en `packages/shared-types/src/socket-events.ts:23-49` cubre los nuevos canales `sala:cocina:fria` y `sala:cocina:caliente` con roles correctos; el evento nuevo `PEDIDO_COCINERO` no abre canal nuevo. Topología consistente.
 - **Cron** — `apps/web/src/app/api/cron/flights-snapshot/route.ts` fue **eliminado** por el refoco (módulo vuelos removido); el patrón `Bearer ${CRON_SECRET}` + rate-limit que tenía era correcto. `api/cron/check-alertas` no fue modificado por el delta.
-- **Sin secretos hardcoded en el delta** — la migración `20260530000003_catalogo_real_dorado.sql` solo contiene un `tenant_id` real (identificador, no secreto) y datos de catálogo. Los scripts `reset/seed-test-users.mjs` usan passwords de TEST (`Admin123`/`Dorado2026!`) leyendo `SERVICE_ROLE_KEY` de env — pre-existentes y marcados "cambiar en producción"; no son delta.
+- **Sin secretos hardcoded en el delta** — la migración `20260530000003_catalogo_real_dorado.sql` solo contiene un `tenant_id` real (identificador, no secreto) y datos de catálogo. Los scripts `reset/seed-test-users.mjs` usan passwords de TEST leyendo `SERVICE_ROLE_KEY` de env — pre-existentes y marcados "cambiar en producción"; no son delta.
 
 ## Hallazgos de advisor (contexto, pre-existentes — NO delta del refoco)
 
